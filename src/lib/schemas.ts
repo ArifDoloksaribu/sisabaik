@@ -95,3 +95,26 @@ export const SignIn = z.object({
   password: z.string().min(6, "Password minimal 6 karakter"),
 });
 export type SignInInput = z.infer<typeof SignIn>;
+
+/** Form daftar (L2 /daftar). Role hanya donor/receiver; admin dibuat manual (docs/05). */
+export const SignUp = SignIn.extend({
+  role: Role,
+  display_name: z.string().trim().min(2, "Nama minimal 2 karakter").max(80, "Nama maksimal 80 karakter"),
+  org_type: OrgType,
+});
+export type SignUpInput = z.infer<typeof SignUp>;
+
+/**
+ * Form profil (L3). Lebih ketat dari ProfileUpdate: nama, kota, lat, lng wajib supaya profil lengkap.
+ * HP dan alamat boleh kosong ("" → tidak dikirim).
+ */
+export const ProfileForm = z.object({
+  display_name: z.string().trim().min(2, "Nama minimal 2 karakter").max(80, "Nama maksimal 80 karakter"),
+  org_type: OrgType,
+  phone: z.union([z.literal(""), z.string().trim().regex(/^(\+62|0)8\d{7,12}$/, "Format 08xx atau +628xx")]),
+  address: z.string().trim().max(200, "Alamat maksimal 200 karakter"),
+  city: z.string().trim().min(2, "Kota wajib diisi").max(60, "Kota maksimal 60 karakter"),
+  lat: z.number({ error: "Pilih lokasi di peta" }).min(-90).max(90),
+  lng: z.number({ error: "Pilih lokasi di peta" }).min(-180).max(180),
+});
+export type ProfileFormInput = z.infer<typeof ProfileForm>;

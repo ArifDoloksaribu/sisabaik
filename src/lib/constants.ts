@@ -39,3 +39,22 @@ export const SAFETY_ITEMS = [
 export const MAX_ACTIVE_CLAIMS = 3;
 export const PHOTO_BUCKET = "listing-photos";
 export const TIMEZONE = "Asia/Jakarta";
+
+export const ROLE_LABEL = {
+  donor: "Donor",
+  receiver: "Penerima",
+  admin: "Admin",
+} as const;
+
+/** Tipe organisasi yang ditawarkan saat daftar, per peran. */
+export const ORG_TYPES_BY_ROLE = {
+  donor: ["warung", "kantin", "katering", "toko_roti", "restoran", "individu", "lainnya"],
+  receiver: ["panti_asuhan", "komunitas", "individu", "lainnya"],
+} as const;
+
+/** Halaman awal setelah masuk, per peran. */
+export const HOME_BY_ROLE = {
+  donor: "/donor/listing",
+  receiver: "/penerima/cari",
+  admin: "/admin/verifikasi",
+} as const;
