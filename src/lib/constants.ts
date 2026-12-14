@@ -58,3 +58,12 @@ export const HOME_BY_ROLE = {
   receiver: "/penerima/cari",
   admin: "/admin/verifikasi",
 } as const;
+
+export const CLAIM_STATUS_LABEL = {
+  active: "Aktif",
+  completed: "Selesai",
+  cancelled: "Dibatalkan",
+} as const;
+
+/** kg aktual di atas kelipatan ini dari est_kg butuh konfirmasi (F4.3). */
+export const UNUSUAL_KG_FACTOR = 3;

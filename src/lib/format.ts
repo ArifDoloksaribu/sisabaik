@@ -1,3 +1,5 @@
+import { formatDistanceStrict } from "date-fns";
+import { id } from "date-fns/locale";
 import { TIMEZONE } from "./constants";
 
 /** 3.2 → "3,2 kg" */
@@ -20,7 +22,12 @@ export function formatWib(iso: string) {
   return `${s} WIB`;
 }
 
-// TODO(F3.2) tambahkan "sisa 2 jam" dengan date-fns (formatDistanceToNowStrict + locale id).
+/** Sisa waktu sampai batas: "sisa 2 jam", "sisa 45 menit", atau "lewat batas". */
+export function formatTimeLeft(iso: string, now: Date = new Date()) {
+  const end = new Date(iso);
+  if (end.getTime() <= now.getTime()) return "lewat batas";
+  return `sisa ${formatDistanceStrict(end, now, { locale: id, roundingMethod: "floor" })}`;
+}
 
 const WIB_OFFSET_MS = 7 * 3600 * 1000;
 
@@ -33,4 +40,11 @@ export function toWibInput(iso: string) {
 export function fromWibInput(local: string) {
   const ms = Date.parse(`${local}:00+07:00`);
   return Number.isNaN(ms) ? "" : new Date(ms).toISOString();
+}
+
+/** "0812…" / "+62812…" → "https://wa.me/62812…" (null jika kosong). */
+export function waLink(phone: string | null | undefined, text?: string) {
+  if (!phone) return null;
+  const digits = phone.replace(/\D/g, "").replace(/^0/, "62");
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }

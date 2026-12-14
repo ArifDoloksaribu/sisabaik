@@ -88,7 +88,11 @@ export const ProfileUpdate = z
 
 export const CompletePickup = z.object({
   code: z.string().regex(/^\d{4}$/, "Kode harus 4 digit"),
-  actual_kg: z.number().positive().max(100),
+  actual_kg: z
+    .number({ error: "Isi berat aktual" })
+    .positive("Berat harus lebih dari 0")
+    .max(100, "Maksimal 100 kg")
+    .refine((n) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, "Maksimal 2 desimal"),
   confirm_unusual_kg: z.boolean().optional(),
 });
 
@@ -131,3 +135,11 @@ export const ProfileForm = z.object({
   lng: z.number({ error: "Pilih lokasi di peta" }).min(-180).max(180),
 });
 export type ProfileFormInput = z.infer<typeof ProfileForm>;
+
+/** Parameter :id di route. UUID tidak valid → 404 (bukan 500 dari Postgres). */
+export const IdParam = z.uuid();
+
+export const ClaimsQuery = z.object({
+  as: z.enum(["receiver", "donor"]),
+  status: z.enum(["active", "completed", "cancelled"]).optional(),
+});

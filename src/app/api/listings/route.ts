@@ -1,6 +1,6 @@
 import { fail, notImplemented, ok } from "@/lib/api";
 import { DB_ERRORS, mapDbError } from "@/lib/errors";
-import { LISTING_DETAIL_COLUMNS, withPhotoUrl } from "@/lib/listings";
+import { fetchListing, fetchNearby } from "@/lib/listings";
 import { ListingCreate, NearbyQuery } from "@/lib/schemas";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,24 +8,6 @@ import { createClient } from "@/lib/supabase/server";
  * #3–5 /api/listings
  * Spesifikasi lengkap: docs/06-api-spec.md
  */
-
-type NearbyRow = {
-  id: string;
-  title: string;
-  category: string;
-  portions: number;
-  est_kg: number;
-  photo_path: string | null;
-  ready_at: string;
-  expires_at: string;
-  address: string;
-  city: string;
-  lat: number;
-  lng: number;
-  donor_name: string;
-  donor_org_type: string;
-  distance_km: number;
-};
 
 // #3 publik: listing tersedia terdekat (RPC nearby_listings: effective_status = available, urut jarak lalu expires_at)
 export async function GET(req: Request) {
@@ -40,19 +22,8 @@ export async function GET(req: Request) {
   const { lat, lng, radius_km, limit } = parsed.data;
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("nearby_listings", {
-    p_lat: lat,
-    p_lng: lng,
-    p_radius_km: radius_km,
-    p_limit: limit,
-  });
+  const { items, error } = await fetchNearby(supabase, { lat, lng, radius_km, limit });
   if (error) return mapDbError(error);
-
-  const items = ((data ?? []) as NearbyRow[]).map((row) => ({
-    ...withPhotoUrl(supabase, row),
-    est_kg: Number(row.est_kg),
-    distance_km: Math.round(row.distance_km * 100) / 100,
-  }));
   return ok({ items });
 }
 
@@ -84,12 +55,7 @@ export async function POST(req: Request) {
     .single<{ id: string }>();
   if (error) return mapDbError(error);
 
-  const { data: row, error: readErr } = await supabase
-    .from("listings_live")
-    .select(LISTING_DETAIL_COLUMNS)
-    .eq("id", created.id)
-    .single<{ photo_path: string | null; est_kg: number }>();
+  const { listing, error: readErr } = await fetchListing(supabase, created.id);
   if (readErr) return mapDbError(readErr);
-
-  return ok({ ...withPhotoUrl(supabase, row), est_kg: Number(row.est_kg) }, 201);
+  return ok(listing, 201);
 }
