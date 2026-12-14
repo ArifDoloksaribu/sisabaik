@@ -88,3 +88,10 @@ export const ImpactQuery = z.object({
 export type ListingCreateInput = z.infer<typeof ListingCreate>;
 export type ProfileUpdateInput = z.infer<typeof ProfileUpdate>;
 export type CompletePickupInput = z.infer<typeof CompletePickup>;
+
+/** Form masuk (L2 /masuk). Dipakai juga sebagai dasar form daftar (F1.2). */
+export const SignIn = z.object({
+  email: z.email("Email tidak valid"),
+  password: z.string().min(6, "Password minimal 6 karakter"),
+});
+export type SignInInput = z.infer<typeof SignIn>;
