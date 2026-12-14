@@ -64,7 +64,9 @@ supabase/.temp/
 # supabase local
 supabase/.temp/
 
-# file .Md
+# file .Md (README wajib ada di repo publik untuk submission)
 *.md
+!README.md
 .vercel
 .env*
+!.env.example
