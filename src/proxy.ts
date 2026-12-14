@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
-import { guardRedirect, type GuardRole } from "@/lib/route-guard";
+import { guardRedirect, isGuardedPath, type GuardRole } from "@/lib/route-guard";
 import { isProfileComplete } from "@/lib/profile";
 
 /**
@@ -14,7 +14,8 @@ import { isProfileComplete } from "@/lib/profile";
 export async function proxy(request: NextRequest) {
   const { response, user, supabase } = await updateSession(request);
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith("/api/")) return response;
+  // /api/* membalas 401/403 sendiri; halaman publik tidak perlu query profil (hemat satu round-trip per request).
+  if (pathname.startsWith("/api/") || !isGuardedPath(pathname)) return response;
 
   let guardUser: { role: GuardRole; profileComplete: boolean } | null = null;
   if (user) {

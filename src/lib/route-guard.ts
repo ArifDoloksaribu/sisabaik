@@ -14,6 +14,11 @@ const AUTH_ONLY = ["/profil"];
 
 const inPrefix = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 
+/** Path ini dijaga (butuh login, mungkin peran tertentu)? Dipakai proxy untuk melewati query profil di halaman publik. */
+export function isGuardedPath(pathname: string) {
+  return ROLE_AREAS.some((a) => inPrefix(pathname, a.prefix)) || AUTH_ONLY.some((p) => inPrefix(pathname, p));
+}
+
 /**
  * Keputusan guard untuk halaman (bukan /api: Route Handler memeriksa sendiri dan membalas JSON).
  * Mengembalikan path tujuan redirect, atau null jika boleh lanjut.
@@ -25,9 +30,8 @@ export function guardRedirect(
   pathname: string,
   user: { role: GuardRole; profileComplete: boolean } | null,
 ): string | null {
+  if (!isGuardedPath(pathname)) return null;
   const area = ROLE_AREAS.find((a) => inPrefix(pathname, a.prefix));
-  const needsAuth = area !== undefined || AUTH_ONLY.some((p) => inPrefix(pathname, p));
-  if (!needsAuth) return null;
   if (!user) return "/masuk";
   if (!area) return null;
   if (user.role !== area.role) return HOME_BY_ROLE[user.role];

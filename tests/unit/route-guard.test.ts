@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guardRedirect } from "@/lib/route-guard";
+import { guardRedirect, isGuardedPath } from "@/lib/route-guard";
 
 const donor = { role: "donor" as const, profileComplete: true };
 const receiver = { role: "receiver" as const, profileComplete: true };
@@ -35,5 +35,15 @@ describe("guardRedirect", () => {
   });
   it("prefix mirip tidak ikut terkunci", () => {
     expect(guardRedirect("/donorku", null)).toBeNull();
+  });
+});
+
+describe("isGuardedPath", () => {
+  it("hanya area peran dan profil", () => {
+    expect(isGuardedPath("/donor/listing")).toBe(true);
+    expect(isGuardedPath("/profil")).toBe(true);
+    expect(isGuardedPath("/")).toBe(false);
+    expect(isGuardedPath("/listing/abc")).toBe(false);
+    expect(isGuardedPath("/masuk")).toBe(false);
   });
 });
