@@ -54,10 +54,11 @@ export function ProfileForm({ role, initial, firstSetup }: Props) {
       return;
     }
     if (firstSetup) {
-      router.replace(HOME_BY_ROLE[role]);
-    } else {
-      setSaved(true);
+      // Navigasi penuh: proxy perlu membaca profil yang baru lengkap; replace()+refresh() bisa balapan.
+      window.location.assign(HOME_BY_ROLE[role]);
+      return;
     }
+    setSaved(true);
     router.refresh();
   }
 

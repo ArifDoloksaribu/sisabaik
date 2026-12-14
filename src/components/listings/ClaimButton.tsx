@@ -21,7 +21,6 @@ export function ClaimButton({ listingId }: { listingId: string }) {
     const body = await res.json().catch(() => null);
     if (res.status === 201 && body?.claim_id) {
       router.push(`/penerima/klaim/${body.claim_id}`);
-      router.refresh();
       return;
     }
     setBusy(false);

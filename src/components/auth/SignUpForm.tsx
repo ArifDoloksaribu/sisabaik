@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { HandHeart, Store } from "lucide-react";
@@ -21,7 +20,6 @@ const ROLE_OPTIONS = [
  * Trigger handle_new_user membuat baris profiles otomatis.
  */
 export function SignUpForm() {
-  const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [checkEmail, setCheckEmail] = useState(false);
   const {
@@ -63,8 +61,10 @@ export function SignUpForm() {
       setCheckEmail(true);
       return;
     }
-    router.replace("/profil");
-    router.refresh();
+    // Navigasi penuh: sesi berubah, jadi header (layout) dan proxy harus membaca cookie baru.
+    // replace()+refresh() berurutan bisa balapan dan menyisakan URL lama (ditemukan saat bug bash).
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload needed: session cookies changed, soft nav raced with refresh
+    window.location.assign("/profil");
   }
 
   if (checkEmail) {

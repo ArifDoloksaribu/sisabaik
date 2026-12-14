@@ -1,21 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 /** Keluar: hapus sesi Supabase di browser, lalu kembali ke beranda dan muat ulang data server. */
 export function SignOutButton() {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
 
   async function signOut() {
     setPending(true);
     await createClient().auth.signOut();
-    router.replace("/");
-    router.refresh();
-    setPending(false);
+    // Navigasi penuh: sesi berubah, jadi header (layout) dan proxy harus membaca cookie baru.
+    // replace()+refresh() berurutan bisa balapan dan menyisakan URL lama (ditemukan saat bug bash).
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload needed: session cookies changed, soft nav raced with refresh
+    window.location.assign("/");
   }
 
   return (

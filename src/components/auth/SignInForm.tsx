@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createClient } from "@/lib/supabase/client";
@@ -12,7 +11,6 @@ import { fieldErrorClass, inputClass, primaryButtonClass } from "./styles";
 
 /** Form masuk email + password (supabase.auth.signInWithPassword). */
 export function SignInForm() {
-  const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
@@ -36,8 +34,9 @@ export function SignInForm() {
       .eq("id", data.user.id)
       .maybeSingle<{ role: string }>();
     const role = profile?.role as keyof typeof HOME_BY_ROLE | undefined;
-    router.replace(role ? HOME_BY_ROLE[role] : "/");
-    router.refresh();
+    // Navigasi penuh: sesi berubah, jadi header (layout) dan proxy harus membaca cookie baru.
+    // replace()+refresh() berurutan bisa balapan dan menyisakan URL lama (ditemukan saat bug bash).
+    window.location.assign(role ? HOME_BY_ROLE[role] : "/");
   }
 
   return (

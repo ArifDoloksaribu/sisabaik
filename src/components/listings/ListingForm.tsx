@@ -77,7 +77,6 @@ export function ListingForm({ profile }: { profile: ListingFormProfile }) {
       return;
     }
     router.push("/donor/listing?baru=1");
-    router.refresh();
   }
 
   return (
