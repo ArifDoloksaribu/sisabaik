@@ -1,13 +1,25 @@
-import { notImplemented } from "@/lib/api";
+import { fail, ok } from "@/lib/api";
+import { DB_ERRORS, mapDbError } from "@/lib/errors";
+import { IdParam } from "@/lib/schemas";
+import { createClient } from "@/lib/supabase/server";
 
 /**
- * #11 /api/claims/:id/contact
- * Spesifikasi lengkap: docs/06-api-spec.md
- * Pola: createClient() dari @/lib/supabase/server → validasi zod (@/lib/schemas) → query/RPC → mapDbError().
+ * #11 GET /api/claims/:id/contact
+ * Kontak pihak lawan (nama, HP, alamat) hanya untuk pihak dalam klaim aktif (RPC claim_contact).
  */
-
-// TODO(F4.1) #11 rpc('claim_contact') → { display_name, phone, address }
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
-  void ctx;
-  return notImplemented("F4.1");
+  const { id } = await ctx.params;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return fail(401, "not_authenticated", DB_ERRORS.not_authenticated.message);
+  const notFound = () => fail(404, "claim_not_found", DB_ERRORS.claim_not_found.message);
+  if (!IdParam.safeParse(id).success) return notFound();
+
+  const { data, error } = await supabase
+    .rpc("claim_contact", { p_claim_id: id })
+    .maybeSingle<{ display_name: string; phone: string | null; address: string | null }>();
+  if (error) return mapDbError(error);
+  return data ? ok(data) : notFound();
 }
