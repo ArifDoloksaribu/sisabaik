@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Clock, MapPin } from "lucide-react";
+import { CancelClaimButton } from "@/components/claims/CancelClaimButton";
 import { PickupCodeCard } from "@/components/claims/PickupCodeCard";
 import { fetchClaims } from "@/lib/claims";
 import { CLAIM_STATUS_LABEL } from "@/lib/constants";
@@ -12,8 +13,8 @@ import { createClient } from "@/lib/supabase/server";
  * L9: Kode pickup
  * Tugas: F3.6, F4.4 (docs/progress.md)
  * PickupCodeCard: kode dari GET /api/claims/:id/code, kontak dari /contact (tombol wa.me).
+ * Klaim aktif bisa dibatalkan (F4.4) → listing kembali tersedia.
  */
-// TODO(F4.4) Tombol Batalkan → POST /api/claims/:id/cancel (P1).
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!IdParam.safeParse(id).success) notFound();
@@ -63,6 +64,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           Detail makanan
         </Link>
       </section>
+
+      {claim.status === "active" && <CancelClaimButton claimId={claim.id} />}
     </main>
   );
 }
