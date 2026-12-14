@@ -8,25 +8,30 @@ export const OrgType = z.enum([
 ]);
 export const Role = z.enum(["donor", "receiver"]);
 
+const mustCheck = z.literal(true, { error: "Wajib dicentang" });
 export const SafetyCheck = z.object({
-  fresh_today: z.literal(true),
-  covered: z.literal(true),
-  no_spoilage: z.literal(true),
-  allergen_noted: z.literal(true),
+  fresh_today: mustCheck,
+  covered: mustCheck,
+  no_spoilage: mustCheck,
+  allergen_noted: mustCheck,
 });
 
 export const ListingCreate = z
   .object({
-    title: z.string().trim().min(3).max(80),
-    description: z.string().trim().max(500).optional(),
+    title: z.string().trim().min(3, "Judul minimal 3 karakter").max(80, "Judul maksimal 80 karakter"),
+    description: z.string().trim().max(500, "Deskripsi maksimal 500 karakter").optional(),
     category: Category,
-    portions: z.number().int().min(1).max(500),
-    est_kg: z.number().positive().max(100),
+    portions: z
+      .number({ error: "Isi jumlah porsi" })
+      .int("Porsi harus bilangan bulat")
+      .min(1, "Minimal 1 porsi")
+      .max(500, "Maksimal 500 porsi"),
+    est_kg: z.number({ error: "Isi perkiraan berat" }).positive("Berat harus lebih dari 0").max(100, "Maksimal 100 kg"),
     photo_path: z.string().max(200).optional(),
-    ready_at: z.iso.datetime(),
-    expires_at: z.iso.datetime(),
-    address: z.string().trim().min(3).max(200),
-    city: z.string().trim().min(2).max(60),
+    ready_at: z.iso.datetime({ error: "Isi jam siap" }),
+    expires_at: z.iso.datetime({ error: "Isi jam batas" }),
+    address: z.string().trim().min(3, "Alamat minimal 3 karakter").max(200, "Alamat maksimal 200 karakter"),
+    city: z.string().trim().min(2, "Kota wajib diisi").max(60, "Kota maksimal 60 karakter"),
     lat: z.number().min(-90).max(90),
     lng: z.number().min(-180).max(180),
     safety_check: SafetyCheck,
@@ -37,7 +42,15 @@ export const ListingCreate = z
       const e = Date.parse(v.expires_at);
       return e > r && e - r <= 24 * 3600 * 1000;
     },
-    { path: ["expires_at"], message: "Batas harus setelah jam siap dan maksimal 24 jam" },
+    {
+      path: ["expires_at"],
+      message: "Batas harus setelah jam siap dan maksimal 24 jam",
+      // Tetap cek jendela waktu walau field lain masih error, supaya pesan tampil bersamaan di form.
+      when: ({ value }) => {
+        const v = value as { ready_at?: unknown; expires_at?: unknown };
+        return [v.ready_at, v.expires_at].every((t) => typeof t === "string" && !Number.isNaN(Date.parse(t)));
+      },
+    },
   );
 
 export const ListingUpdate = z.union([

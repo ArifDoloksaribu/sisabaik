@@ -42,3 +42,16 @@ describe("distanceKm", () => {
     expect(distanceKm({ lat: -6.9, lng: 107.6 }, { lat: -6.91, lng: 107.61 })).toBeCloseTo(1.57, 1);
   });
 });
+
+describe("ListingCreate jendela waktu", () => {
+  it("pesan batas tetap muncul walau judul juga salah", () => {
+    const r = ListingCreate.safeParse({
+      ...base,
+      title: "",
+      ready_at: "2026-12-16T12:00:00Z",
+      expires_at: "2026-12-16T10:00:00Z",
+    });
+    const paths = r.error?.issues.map((i) => i.path.join("."));
+    expect(paths).toEqual(expect.arrayContaining(["title", "expires_at"]));
+  });
+});
