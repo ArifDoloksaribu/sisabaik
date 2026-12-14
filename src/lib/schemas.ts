@@ -143,3 +143,9 @@ export const ClaimsQuery = z.object({
   as: z.enum(["receiver", "donor"]),
   status: z.enum(["active", "completed", "cancelled"]).optional(),
 });
+
+// F1.5 admin: #16 query & #17 body
+export const AdminReceiversQuery = z.object({
+  verified: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
+});
+export const VerifyReceiver = z.object({ verified: z.boolean() });

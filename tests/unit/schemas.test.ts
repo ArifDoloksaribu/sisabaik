@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CompletePickup, ListingCreate } from "@/lib/schemas";
+import { AdminReceiversQuery, CompletePickup, ListingCreate, ListingUpdate, VerifyReceiver } from "@/lib/schemas";
 import { distanceKm } from "@/lib/geo";
 
 const base = {
@@ -53,5 +53,32 @@ describe("ListingCreate jendela waktu", () => {
     });
     const paths = r.error?.issues.map((i) => i.path.join("."));
     expect(paths).toEqual(expect.arrayContaining(["title", "expires_at"]));
+  });
+});
+
+describe("CompletePickup kg", () => {
+  it("maksimal 2 desimal", () => {
+    expect(CompletePickup.safeParse({ code: "0427", actual_kg: 3.25 }).success).toBe(true);
+    expect(CompletePickup.safeParse({ code: "0427", actual_kg: 3.255 }).success).toBe(false);
+    expect(CompletePickup.safeParse({ code: "0427", actual_kg: 0 }).success).toBe(false);
+  });
+});
+
+describe("skema P1 (F1.5, F2.5)", () => {
+  it("AdminReceiversQuery: bawaan verified=false, string → boolean", () => {
+    expect(AdminReceiversQuery.parse({})).toEqual({ verified: false });
+    expect(AdminReceiversQuery.parse({ verified: "true" })).toEqual({ verified: true });
+    expect(AdminReceiversQuery.safeParse({ verified: "ya" }).success).toBe(false);
+  });
+  it("VerifyReceiver: wajib boolean", () => {
+    expect(VerifyReceiver.safeParse({ verified: true }).success).toBe(true);
+    expect(VerifyReceiver.safeParse({ verified: "true" }).success).toBe(false);
+  });
+  it("ListingUpdate: batal atau sebagian field; status lain ditolak", () => {
+    expect(ListingUpdate.parse({ status: "cancelled" })).toEqual({ status: "cancelled" });
+    expect(ListingUpdate.parse({ portions: 10 })).toEqual({ portions: 10 });
+    expect(ListingUpdate.safeParse({ status: "completed" }).success).toBe(true); // jatuh ke cabang partial → status dibuang
+    expect(ListingUpdate.parse({ status: "completed" })).toEqual({});
+    expect(ListingUpdate.safeParse({ portions: 0 }).success).toBe(false);
   });
 });
