@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spesifikasi Teknologi: SisaBaik</title>
+<style>
+  :root{--ink:#1f2328;--muted:#6b7280;--line:#d0d4da;--bg:#f7f7f5}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  main{max-width:1180px;margin:0 auto;padding:24px 28px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  h2{font-size:18px;margin:32px 0 8px}
+  p.sub{color:var(--muted);margin:0 0 12px;font-size:14px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff;border:1px solid var(--line)}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #eceef1;vertical-align:top}
+  th{background:#f3f4f6}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#f3f4f6;padding:1px 4px;border-radius:4px}
+  pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;overflow:auto;font-size:12.5px;line-height:1.5}
+  pre code{background:none;color:inherit;padding:0}
+  .v{font-family:ui-monospace,Menlo,monospace;font-weight:600;white-space:nowrap}
+  .tag{display:inline-block;font-size:11px;border-radius:999px;padding:0 8px;border:1px solid var(--line);white-space:nowrap}
+  .req{background:#fee2e2;border-color:#fecaca}.opt{background:#e0f2fe;border-color:#bae6fd}.dev{background:#f3f4f6}
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;font-size:14px}
+  .arch{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;font-size:13px}
+  .flow span.step{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  .flow span.now{border-color:#b45309;background:#fffbeb;font-weight:600}
+  ul{margin:6px 0 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Spesifikasi Teknologi dan Versi: SisaBaik (nama kerja)</h1>
+  <p class="sub">Versi dicek langsung dari registry npm dan nodejs.org pada <b>14 Des 2026</b>, dan dari hasil <code>create-next-app@latest</code> pada tanggal yang sama. Kunci versi persis (tanpa <code>^</code>) supaya build tidak berubah sampai deadline 21 Des 2026 12.00 WIB.</p>
+  <div class="flow">
+    <span class="step">1. Mind map</span><span>→</span><span class="step">2. ERD</span><span>→</span><span class="step now">3. Tech spec (dokumen ini)</span><span>→</span><span class="step">4. API spec</span><span>→</span><span class="step">5. Build</span>
+  </div>
+
+  <h2>Arsitektur</h2>
+  <div class="arch">
+  <svg viewBox="0 0 1100 300" width="1100" height="300" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+    <rect x="20" y="90" width="190" height="120" rx="12" fill="#f5f3ff" stroke="#7c3aed"/>
+    <text x="115" y="118" text-anchor="middle" font-weight="700">Browser (HP)</text>
+    <text x="115" y="140" text-anchor="middle">Donor · Penerima · Admin</text>
+    <text x="115" y="160" text-anchor="middle">React 19 · Tailwind 4</text>
+    <text x="115" y="180" text-anchor="middle">Leaflet peta · Recharts</text>
+
+    <rect x="300" y="40" width="330" height="220" rx="12" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="465" y="66" text-anchor="middle" font-weight="700">Vercel: Next.js 16 (App Router)</text>
+    <rect x="320" y="84" width="290" height="44" rx="8" fill="#fff" stroke="#0f766e"/>
+    <text x="465" y="111" text-anchor="middle">Halaman (Server + Client Components)</text>
+    <rect x="320" y="140" width="290" height="44" rx="8" fill="#fff" stroke="#0f766e"/>
+    <text x="465" y="167" text-anchor="middle">Route Handlers /api/* (06-api-spec.md)</text>
+    <rect x="320" y="196" width="290" height="44" rx="8" fill="#fff" stroke="#0f766e"/>
+    <text x="465" y="223" text-anchor="middle">src/proxy.ts: refresh sesi + guard peran</text>
+
+    <rect x="720" y="40" width="350" height="220" rx="12" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="895" y="66" text-anchor="middle" font-weight="700">Supabase (cloud)</text>
+    <rect x="740" y="84" width="150" height="44" rx="8" fill="#fff" stroke="#1d4ed8"/><text x="815" y="111" text-anchor="middle">Auth (email)</text>
+    <rect x="900" y="84" width="150" height="44" rx="8" fill="#fff" stroke="#1d4ed8"/><text x="975" y="111" text-anchor="middle">Storage: foto</text>
+    <rect x="740" y="140" width="310" height="100" rx="8" fill="#fff" stroke="#1d4ed8"/>
+    <text x="895" y="164" text-anchor="middle" font-weight="600">PostgreSQL</text>
+    <text x="895" y="186" text-anchor="middle">profiles · listings · claims</text>
+    <text x="895" y="206" text-anchor="middle">views · RPC claim/complete · RLS</text>
+
+    <path d="M210,130 H300" stroke="#374151" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="255" y="122" text-anchor="middle" font-size="11">HTTPS</text>
+    <path d="M630,162 H720" stroke="#374151" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="675" y="154" text-anchor="middle" font-size="11">supabase-js</text>
+    <path d="M115,210 V282 H1088 V106 H1052" stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4" fill="none" marker-end="url(#ar)"/>
+    <text x="600" y="276" text-anchor="middle" font-size="11" fill="#6b7280">upload foto langsung ke Storage (RLS per folder user)</text>
+  </svg>
+  </div>
+
+  <h2>Runtime dan layanan</h2>
+  <table>
+    <thead><tr><th>Komponen</th><th>Versi / paket</th><th>Status</th><th>Alasan</th><th>Catatan</th></tr></thead>
+    <tbody>
+      <tr><td>Node.js</td><td class="v">24.24.0 (LTS "Krypton")</td><td><span class="tag req">wajib</span></td><td>LTS stabil; memenuhi syarat supabase-js (≥ 22) dan vitest (≥ 22.12)</td><td>Node 26.15.0 "Lithium" adalah LTS terbaru; 24 dipilih karena lebih lama teruji. Simpan di <code>.nvmrc</code>.</td></tr>
+      <tr><td>npm</td><td class="v">bawaan Node 24</td><td><span class="tag req">wajib</span></td><td>Satu package manager, satu lockfile</td><td>Commit <code>package-lock.json</code>.</td></tr>
+      <tr><td>Supabase (cloud)</td><td>proyek baru, region Singapore</td><td><span class="tag req">wajib</span></td><td>Postgres + Auth + Storage tanpa server sendiri</td><td>Batas paket gratis: Not in sources, cek di dashboard Supabase.</td></tr>
+      <tr><td>Vercel</td><td>paket Hobby</td><td><span class="tag req">wajib</span></td><td>Deploy Next.js satu klik, URL publik untuk juri</td><td>Set Node 24.x di Project Settings.</td></tr>
+      <tr><td>GitHub</td><td>repo publik</td><td><span class="tag req">wajib</span></td><td>Syarat submission [Overview §2.3]</td><td>Lisensi MIT.</td></tr>
+      <tr><td>Peta dasar</td><td>Tile OpenStreetMap</td><td><span class="tag req">wajib</span></td><td>Gratis, tanpa API key</td><td>Wajib tampilkan atribusi "© OpenStreetMap contributors".</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Dependencies aplikasi</h2>
+  <table>
+    <thead><tr><th>Paket</th><th>Versi</th><th>Status</th><th>Dipakai untuk</th><th>Tugas mind map</th></tr></thead>
+    <tbody>
+      <tr><td><code>next</code></td><td class="v">16.5.1</td><td><span class="tag req">wajib</span></td><td>Framework, App Router, Route Handlers, proxy</td><td>I2, semua F</td></tr>
+      <tr><td><code>react</code> / <code>react-dom</code></td><td class="v">19.3.1</td><td><span class="tag req">wajib</span></td><td>UI</td><td>semua F</td></tr>
+      <tr><td><code>@supabase/supabase-js</code></td><td class="v">2.120.0</td><td><span class="tag req">wajib</span></td><td>Query, RPC, Storage</td><td>F1–F6</td></tr>
+      <tr><td><code>@supabase/ssr</code></td><td class="v">0.12.7</td><td><span class="tag req">wajib</span></td><td>Sesi auth berbasis cookie di Server Components dan proxy</td><td>F1.1, F1.4</td></tr>
+      <tr><td><code>leaflet</code></td><td class="v">1.9.4</td><td><span class="tag req">wajib</span></td><td>Peta</td><td>F1.3, F3.3</td></tr>
+      <tr><td><code>react-leaflet</code></td><td class="v">5.0.0</td><td><span class="tag req">wajib</span></td><td>Komponen React untuk Leaflet (peer: React 19, Leaflet 1.9)</td><td>F3.3</td></tr>
+      <tr><td><code>recharts</code></td><td class="v">3.11.3</td><td><span class="tag req">wajib</span></td><td>Grafik kg harian</td><td>F5.3</td></tr>
+      <tr><td><code>zod</code></td><td class="v">4.6.7</td><td><span class="tag req">wajib</span></td><td>Validasi form dan body API (skema dipakai bersama)</td><td>F2.1, semua API</td></tr>
+      <tr><td><code>react-hook-form</code></td><td class="v">7.93.0</td><td><span class="tag req">wajib</span></td><td>State form</td><td>F1.3, F2.1, F4.2</td></tr>
+      <tr><td><code>@hookform/resolvers</code></td><td class="v">7.0.16</td><td><span class="tag req">wajib</span></td><td>Jembatan zod ↔ react-hook-form (peer zod ^3.25 || ^4)</td><td>F2.1</td></tr>
+      <tr><td><code>browser-image-compression</code></td><td class="v">2.0.2</td><td><span class="tag req">wajib</span></td><td>Kompres foto ≤ 1 MB sebelum upload</td><td>F2.2</td></tr>
+      <tr><td><code>date-fns</code></td><td class="v">4.4.0</td><td><span class="tag req">wajib</span></td><td>"Sisa 2 jam", format tanggal Indonesia</td><td>F3.2</td></tr>
+      <tr><td><code>lucide-react</code></td><td class="v">1.91.0</td><td><span class="tag opt">opsional</span></td><td>Ikon</td><td>I6</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Dev dependencies</h2>
+  <table>
+    <thead><tr><th>Paket</th><th>Versi</th><th>Status</th><th>Dipakai untuk</th></tr></thead>
+    <tbody>
+      <tr><td><code>typescript</code></td><td class="v">5.9.3</td><td><span class="tag dev">dev</span></td><td>Type checking. Template Next.js memakai <code>^5</code>; TypeScript 7.0.2 (rilis terbaru) sengaja tidak dipakai agar tidak ada risiko kompatibilitas minggu ini.</td></tr>
+      <tr><td><code>tailwindcss</code></td><td class="v">4.3.5</td><td><span class="tag dev">dev</span></td><td>Styling</td></tr>
+      <tr><td><code>@tailwindcss/turbopack</code></td><td class="v">4.3.5</td><td><span class="tag dev">dev</span></td><td>Loader Tailwind untuk Turbopack (dipasang otomatis oleh create-next-app 16.5)</td></tr>
+      <tr><td><code>@types/node</code> / <code>@types/react</code> / <code>@types/react-dom</code> / <code>@types/leaflet</code></td><td class="v">^24 / 19.3.3 / bawaan / 1.9.23</td><td><span class="tag dev">dev</span></td><td>Tipe</td></tr>
+      <tr><td><code>eslint</code> + <code>eslint-config-next</code></td><td class="v">10.17.0 + 16.5.1</td><td><span class="tag dev">dev</span></td><td>Lint</td></tr>
+      <tr><td><code>prettier</code></td><td class="v">3.10.3</td><td><span class="tag dev">dev</span></td><td>Format kode</td></tr>
+      <tr><td><code>supabase</code> (CLI)</td><td class="v">3.6.0</td><td><span class="tag dev">dev</span></td><td>Migrasi SQL dan generate tipe TypeScript dari database</td></tr>
+      <tr><td><code>vitest</code></td><td class="v">5.1.2</td><td><span class="tag opt">opsional</span></td><td>Unit test skema zod dan util jarak</td></tr>
+      <tr><td><code>@playwright/test</code></td><td class="v">1.66.0</td><td><span class="tag opt">opsional</span></td><td>Satu tes end-to-end alur posting → klaim → pickup</td></tr>
+    </tbody>
+  </table>
+
+  <h2>package.json (kunci versi)</h2>
+<pre><code>{
+  "name": "sisabaik",
+  "private": true,
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:types": "supabase gen types typescript --project-id $SUPABASE_PROJECT_ID &gt; src/lib/database.types.ts"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "7.0.16",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "browser-image-compression": "2.0.2",
+    "date-fns": "4.4.0",
+    "leaflet": "1.9.4",
+    "lucide-react": "1.91.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.93.0",
+    "react-leaflet": "5.0.0",
+    "recharts": "3.11.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/leaflet": "1.9.23",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.1",
+    "prettier": "3.10.3",
+    "supabase": "3.6.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}</code></pre>
+
+  <h2>Perintah setup (Hari 1)</h2>
+<pre><code># 1. Scaffold (pilihan sama dengan yang diuji 14 Des 2026)
+npx create-next-app@16.5.1 sisabaik --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm
+cd sisabaik
+echo "24" &gt; .nvmrc
+
+# 2. Dependencies (versi persis)
+npm i -E @supabase/supabase-js@2.120.0 @supabase/ssr@0.12.7 leaflet@1.9.4 react-leaflet@5.0.0 \
+  recharts@3.11.3 zod@4.6.7 react-hook-form@7.93.0 @hookform/resolvers@7.0.16 \
+  browser-image-compression@2.0.2 date-fns@4.4.0 lucide-react@1.91.0
+npm i -D -E @types/node@24 @types/leaflet@1.9.23 prettier@3.10.3 supabase@3.6.0 vitest@5.1.2 typescript@5.9.3
+
+# 3. Env lokal (JANGAN di-commit)
+cp .env.example .env.local</code></pre>
+
+  <h2>Environment variables</h2>
+  <table>
+    <thead><tr><th>Nama</th><th>Di mana</th><th>Rahasia?</th><th>Isi</th></tr></thead>
+    <tbody>
+      <tr><td><code>NEXT_PUBLIC_SUPABASE_URL</code></td><td>.env.local, Vercel</td><td>Tidak</td><td>URL proyek Supabase</td></tr>
+      <tr><td><code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code></td><td>.env.local, Vercel</td><td>Tidak (dilindungi RLS)</td><td>Kunci publik/anon. Di dashboard baru bisa bernama "publishable key".</td></tr>
+      <tr><td><code>SUPABASE_SERVICE_ROLE_KEY</code></td><td>Hanya untuk script seed lokal</td><td><b>Ya</b></td><td>Melewati RLS. Tidak dipakai di aplikasi, tidak pernah di Vercel atau repo.</td></tr>
+      <tr><td><code>SUPABASE_PROJECT_ID</code></td><td>.env.local</td><td>Tidak</td><td>Untuk <code>npm run db:types</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Struktur folder</h2>
+<pre><code>src/
+  app/
+    (public)/page.tsx            landing + dashboard dampak (F5)
+    (auth)/masuk, daftar         F1.2
+    profil/page.tsx              F1.3
+    donor/listing/baru           F2.1–F2.4
+    donor/listing                F2.5, F4.1, F4.2
+    penerima/cari                F3.1–F3.3 (daftar + peta)
+    penerima/klaim               F3.6, F4.4
+    listing/[id]/page.tsx        F3.4
+    admin/verifikasi             F1.5
+    api/...                      06-api-spec.md
+  components/  (Map.tsx client-only, ListingCard, ImpactCards, ...)
+  lib/
+    supabase/server.ts, client.ts
+    schemas.ts                   zod, dipakai form + API
+    database.types.ts            hasil supabase gen types
+  proxy.ts                       guard peran (Next.js 16: src/proxy.ts, dulu middleware.ts)
+supabase/migrations/0001_init.sql  dari 05-database-setup.md</code></pre>
+
+  <h2>Catatan kompatibilitas</h2>
+  <div class="note">
+    <ul>
+      <li><b>Leaflet hanya di browser.</b> Bungkus peta dengan <code>next/dynamic</code> dan <code>ssr: false</code> di Client Component, lalu import <code>leaflet/dist/leaflet.css</code>.</li>
+      <li><b>create-next-app 16.5</b> menyalakan <code>cacheComponents: true</code>. Dalam uji build 14 Des, nilai ini membuat build gagal saat <code>params</code>/<code>cookies()</code> dibaca di luar <code>&lt;Suspense&gt;</code>. Starter repo mematikannya (<code>cacheComponents: false</code>).</li>
+      <li><b>TypeScript 7</b> adalah rilis terbaru di npm, tetapi template Next.js masih <code>^5</code>. Tetap di 5.9.3.</li>
+      <li><b>Kebijakan AI tools</b> tidak ada di Rules [Rules §5.4]. Tulis pengungkapan di README.</li>
+      <li>Batas kuota paket gratis Supabase dan Vercel: <b>Not in sources</b>. Untuk demo hackathon kemungkinan cukup, tetapi cek dashboard masing-masing.</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

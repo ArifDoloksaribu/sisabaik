@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mind Map Alur Pengerjaan: SisaBaik</title>
+<style>
+  :root{
+    --bg:#f7f7f5; --panel:#ffffff; --ink:#1f2328; --muted:#6b7280; --line:#d0d4da;
+    --c-P:#c2410c; --c-U:#7c3aed; --c-F:#0f766e; --c-D:#1d4ed8; --c-A:#b45309; --c-I:#475569; --c-S:#be185d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+  header{padding:20px 28px 8px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px;font-size:13px}
+  .flow span.step{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  .flow span.step.now{border-color:#0f766e;background:#ecfdf5;font-weight:600}
+  .flow span.arrow{color:var(--muted)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 28px}
+  button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+  button:hover{background:#f0f0ee}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;padding:0 28px 8px;font-size:12px;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .wrap{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:8px 28px 24px}
+  @media (max-width:980px){.wrap{grid-template-columns:1fr}}
+  #mapbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;height:72vh;position:relative}
+  #detail{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;height:72vh;overflow:auto;font-size:14px}
+  #detail h2{font-size:16px;margin:0 0 8px}
+  #detail .id{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
+  #detail dl{margin:10px 0 0}
+  #detail dt{font-size:12px;color:var(--muted);margin-top:10px}
+  #detail dd{margin:2px 0 0}
+  .pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);margin-right:4px}
+  .p0{background:#fee2e2;border-color:#fecaca}
+  .p1{background:#e0f2fe;border-color:#bae6fd}
+  svg text{font-size:12.5px}
+  .node rect{stroke-width:1.5px;cursor:pointer}
+  .node:hover rect{filter:brightness(0.96)}
+  .node.sel rect{stroke-width:3px}
+  .node .lbl{pointer-events:none}
+  section.tasks{padding:0 28px 40px}
+  section.tasks h2{font-size:18px;margin:8px 0}
+  table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eceef1;vertical-align:top}
+  th{background:#f3f4f6;font-weight:600;position:sticky;top:0}
+  td.mono{font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
+  .sum{margin:8px 0 12px;font-size:13px;color:var(--muted)}
+  select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mind Map Alur Pengerjaan: SisaBaik (nama kerja)</h1>
+  <p class="sub">Arbiter Hacks V1, Theme Track "Rethinking Waste". Masalah dipecah sampai tugas kecil yang bisa dikerjakan satu orang dalam 0,5 sampai 2 jam. Klik node untuk detail, klik lagi untuk buka/tutup cabang. Modul F1–F6 tertutup saat dibuka; klik untuk melihat tugas kecilnya, atau tekan "Buka semua".</p>
+  <div class="flow">
+    <span class="step now">1. Mind map (dokumen ini)</span><span class="arrow">→</span>
+    <span class="step">2. ERD (02-erd.html)</span><span class="arrow">→</span>
+    <span class="step">3. Tech spec (03-tech-spec.html)</span><span class="arrow">→</span>
+    <span class="step">4. API spec (06-api-spec.md)</span><span class="arrow">→</span>
+    <span class="step">5. Build harian (08-build-plan.md)</span><span class="arrow">→</span>
+    <span class="step">6. Demo + submit</span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button id="expandAll">Buka semua</button>
+  <button id="collapseAll">Tutup ke level 1</button>
+  <button id="zoomIn">Perbesar</button>
+  <button id="zoomOut">Perkecil</button>
+  <button id="zoomReset">Ukuran normal</button>
+</div>
+<div class="legend" id="legend"></div>
+
+<div class="wrap">
+  <div id="mapbox"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <aside id="detail">
+    <h2>Cara membaca</h2>
+    <p>Akar di kiri adalah tujuan proyek. Tujuh cabang memecahnya:</p>
+    <ol>
+      <li><b>Masalah</b>: apa yang diselesaikan. Setiap masalah menunjuk ke fitur yang menyelesaikannya.</li>
+      <li><b>Pengguna</b>: siapa yang memakai.</li>
+      <li><b>Fitur MVP</b>: enam modul, masing-masing dipecah menjadi tugas kecil dengan kriteria selesai.</li>
+      <li><b>Data</b>: dasar ERD.</li>
+      <li><b>API</b>: dasar API spec.</li>
+      <li><b>Infrastruktur</b>: setup yang harus ada sebelum fitur.</li>
+      <li><b>Submission</b>: syarat wajib Devpost.</li>
+    </ol>
+    <p><span class="pill p0">P0</span> wajib untuk demo. <span class="pill p1">P1</span> dikerjakan jika P0 selesai.</p>
+    <p>Klik node mana pun untuk melihat kriteria selesai, estimasi jam, dependensi, dan rujukan ke ERD atau API.</p>
+  </aside>
+</div>
+
+<section class="tasks">
+  <h2>Daftar tugas kecil (dibuat dari mind map)</h2>
+  <div>
+    <label>Filter cabang: <select id="filter"><option value="">Semua</option></select></label>
+  </div>
+  <p class="sum" id="sum"></p>
+  <table>
+    <thead><tr><th>ID</th><th>Tugas</th><th>Selesai jika</th><th>Jam</th><th>Prio</th><th>Butuh</th><th>Rujukan</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</section>
+
+<script>
+/* t = judul, d = selesai jika / keterangan, h = estimasi jam, p = prioritas, deps = tugas yang harus selesai dulu, ref = rujukan ERD/API */
+const DATA = {
+  id:"ROOT", t:"SisaBaik: donasi surplus makanan warung & kantin → penerima rentan, diukur dalam kg",
+  d:"Tujuan: memindahkan makanan layak makan dari donor ke penerima sebelum dibuang, dan mencatat kg aktual di setiap serah terima. Metrik utama Theme Track: kg makanan diselamatkan.",
+  c:[
+  {id:"P", t:"Masalah", d:"Empat masalah kecil yang diselesaikan. Setiap masalah menunjuk ke modul fitur.", c:[
+    {id:"P1", t:"Makanan layak dibuang tiap malam", d:"Warung, kantin, katering kecil punya surplus 1–5 kg/hari (asumsi, belum divalidasi). Diselesaikan oleh F2 Posting Surplus.", ref:"F2"},
+    {id:"P2", t:"Penerima tidak tahu ada makanan di dekatnya", d:"Panti asuhan dan komunitas tidak punya kanal informasi cepat. Diselesaikan oleh F3 Temukan & Klaim.", ref:"F3"},
+    {id:"P3", t:"Serah terima tidak jelas dan berisiko", d:"Tanpa kunci klaim, dua penerima bisa datang untuk makanan yang sama. Tanpa checklist, donor khawatir soal keamanan pangan. Diselesaikan oleh F4 dan F6.", ref:"F4, F6"},
+    {id:"P4", t:"Dampak tidak terukur", d:"Tidak ada angka kg yang bisa dibuktikan. Diselesaikan oleh F5 Dampak (kg_aktual saat pickup).", ref:"F5"}
+  ]},
+  {id:"U", t:"Pengguna & peran", d:"Empat jenis pengguna. Peran disimpan di profiles.role.", c:[
+    {id:"U1", t:"Donor: warung, kantin, katering, toko roti", d:"Memposting surplus, mengonfirmasi pickup dengan kode dan kg aktual.", ref:"profiles.role = donor"},
+    {id:"U2", t:"Penerima: panti, komunitas, individu", d:"Melihat listing terdekat, mengklaim, menjemput. Organisasi bisa diverifikasi.", ref:"profiles.role = receiver"},
+    {id:"U3", t:"Admin: verifikasi penerima", d:"Menandai penerima organisasi sebagai terverifikasi.", ref:"profiles.role = admin"},
+    {id:"U4", t:"Publik & juri: dashboard dampak", d:"Melihat total kg, porsi, dan grafik tanpa login.", ref:"impact_daily"}
+  ]},
+  {id:"F", t:"Fitur MVP", d:"Enam modul. Setiap tugas 0,5–2 jam dan punya kriteria selesai.", c:[
+    {id:"F1", t:"Auth & profil", d:"Pengguna bisa daftar, memilih peran, dan menyimpan lokasi.", c:[
+      {id:"F1.1", t:"Supabase Auth email + client SSR", d:"Login dan logout berjalan; session terbaca di Server Component.", h:1.5, p:"P0", deps:"I3", ref:"@supabase/ssr"},
+      {id:"F1.2", t:"Halaman daftar/masuk + pilih peran", d:"Pengguna baru memilih Donor atau Penerima; baris profiles terbuat otomatis.", h:2, p:"P0", deps:"F1.1", ref:"profiles, trigger handle_new_user"},
+      {id:"F1.3", t:"Form profil + lokasi", d:"Nama, tipe organisasi, HP, alamat, kota, lat/lng (geolokasi browser atau klik peta) tersimpan.", h:2, p:"P0", deps:"F1.2", ref:"PUT /api/me"},
+      {id:"F1.4", t:"Proteksi route per peran", d:"Penerima tidak bisa membuka /donor/*, donor tidak bisa membuka /penerima/*.", h:1, p:"P0", deps:"F1.2", ref:"proxy.ts"},
+      {id:"F1.5", t:"Admin verifikasi penerima", d:"Admin melihat penerima belum terverifikasi dan menekan Verifikasi.", h:1, p:"P1", deps:"F1.3", ref:"PATCH /api/admin/profiles/:id/verify"}
+    ]},
+    {id:"F2", t:"Posting surplus (donor)", d:"Donor bisa memposting makanan dalam kurang dari 60 detik.", c:[
+      {id:"F2.1", t:"Form listing + validasi zod", d:"Judul, kategori, porsi, est_kg, jam siap, jam batas; error tampil per field.", h:2, p:"P0", deps:"F1.3", ref:"listings"},
+      {id:"F2.2", t:"Upload foto ke Storage", d:"Foto dikompres ≤ 1 MB di browser, tersimpan di bucket listing-photos, path disimpan.", h:1.5, p:"P0", deps:"F2.1", ref:"Supabase Storage, folder listing-photos/{user_id}/ (RLS)"},
+      {id:"F2.3", t:"Checklist keamanan pangan", d:"Empat centang wajib sebelum tombol Posting aktif; disimpan di safety_check.", h:0.5, p:"P0", deps:"F2.1", ref:"listings.safety_check"},
+      {id:"F2.4", t:"Simpan listing via API", d:"POST berhasil; listing berstatus available dan tampil di daftar penerima.", h:1, p:"P0", deps:"F2.1, F2.2", ref:"POST /api/listings"},
+      {id:"F2.5", t:"Halaman Listing saya + batalkan", d:"Donor melihat status semua listing dan bisa membatalkan yang belum diklaim.", h:1.5, p:"P1", deps:"F2.4", ref:"GET /api/listings?mine=1, PATCH /api/listings/:id"}
+    ]},
+    {id:"F3", t:"Temukan & klaim (penerima)", d:"Penerima menemukan listing terdekat dan mengunci klaim tanpa bentrok.", c:[
+      {id:"F3.1", t:"Query listing aktif + jarak", d:"Hanya status available dan expires_at > now; urut jarak (haversine) lalu jam batas.", h:1.5, p:"P0", deps:"F2.4", ref:"RPC nearby_listings, GET /api/listings"},
+      {id:"F3.2", t:"Daftar kartu listing", d:"Kartu menampilkan foto, porsi, kg, sisa waktu, jarak.", h:1.5, p:"P0", deps:"F3.1"},
+      {id:"F3.3", t:"Peta Leaflet + marker", d:"Marker per listing; klik marker membuka detail. Peta dimuat tanpa SSR.", h:2, p:"P0", deps:"F3.1", ref:"react-leaflet"},
+      {id:"F3.4", t:"Halaman detail listing", d:"Semua field, checklist, alamat, tombol Klaim.", h:1, p:"P0", deps:"F3.2", ref:"GET /api/listings/:id"},
+      {id:"F3.5", t:"Klaim atomik (RPC claim_listing)", d:"Dua klaim bersamaan: satu sukses, satu dapat 409. Maks 3 klaim aktif per penerima.", h:1.5, p:"P0", deps:"F3.4, F6.2", ref:"POST /api/listings/:id/claim"},
+      {id:"F3.6", t:"Layar kode pickup + Klaim saya", d:"Kode 4 digit tampil besar; daftar klaim aktif dan riwayat.", h:1, p:"P0", deps:"F3.5", ref:"GET /api/claims?as=receiver"}
+    ]},
+    {id:"F4", t:"Pickup & pencatatan", d:"Serah terima dikonfirmasi dengan kode; kg aktual tercatat.", c:[
+      {id:"F4.1", t:"Donor: daftar klaim masuk", d:"Donor melihat siapa yang mengklaim dan kapan.", h:1, p:"P0", deps:"F3.5", ref:"GET /api/claims?as=donor"},
+      {id:"F4.2", t:"Form kode + kg aktual (RPC complete_pickup)", d:"Kode benar → claim completed, listing completed, kg tersimpan.", h:1.5, p:"P0", deps:"F4.1", ref:"POST /api/claims/:id/complete"},
+      {id:"F4.3", t:"Validasi kode salah & kg tidak wajar", d:"Kode salah → pesan error. kg > 3× est_kg → minta konfirmasi.", h:0.5, p:"P0", deps:"F4.2"},
+      {id:"F4.4", t:"Batal klaim (penerima)", d:"Klaim cancelled; listing kembali available jika belum lewat batas.", h:1, p:"P1", deps:"F3.6", ref:"POST /api/claims/:id/cancel"}
+    ]},
+    {id:"F5", t:"Dashboard dampak", d:"Bukti metrik untuk juri: kg, porsi, serah terima.", c:[
+      {id:"F5.1", t:"View impact_daily", d:"View SQL mengagregasi klaim completed per hari (WIB) dan kota.", h:1, p:"P0", deps:"F4.2", ref:"impact_daily"},
+      {id:"F5.2", t:"Kartu total", d:"Total kg, porsi, serah terima, donor aktif, penerima aktif.", h:1, p:"P0", deps:"F5.1", ref:"GET /api/impact"},
+      {id:"F5.3", t:"Grafik harian (Recharts)", d:"Grafik batang kg per hari, 14 hari terakhir.", h:1.5, p:"P0", deps:"F5.1"},
+      {id:"F5.4", t:"Kontribusi saya", d:"Donor/penerima melihat total kg miliknya di beranda.", h:1, p:"P1", deps:"F5.1", ref:"GET /api/impact?mine=1"}
+    ]},
+    {id:"F6", t:"Aturan & keamanan", d:"Data aman, status konsisten, risiko pangan dikurangi.", c:[
+      {id:"F6.1", t:"Status expired otomatis", d:"Listing lewat expires_at tidak bisa diklaim dan tampil 'Kedaluwarsa' (tanpa cron).", h:1, p:"P0", deps:"F3.1", ref:"view listings_live"},
+      {id:"F6.2", t:"Row Level Security semua tabel", d:"Uji: penerima tidak bisa mengubah listing; donor tidak bisa membaca kode klaim donor lain.", h:2, p:"P0", deps:"I3", ref:"05-database-setup.md"},
+      {id:"F6.3", t:"Disclaimer & syarat penggunaan", d:"Teks singkat di form posting dan detail listing.", h:0.5, p:"P0", deps:"F2.1"},
+      {id:"F6.4", t:"Batas klaim aktif", d:"Penerima dengan 3 klaim aktif ditolak dengan pesan jelas.", h:0.5, p:"P0", deps:"F3.5"}
+    ]}
+  ]},
+  {id:"D", t:"Data (→ ERD)", d:"Entitas yang muncul dari cabang Pengguna dan Fitur. Detail di 02-erd.html.", c:[
+    {id:"D1", t:"profiles", d:"Satu baris per pengguna: peran, tipe organisasi, lokasi, status verifikasi. Dari U1–U3, F1."},
+    {id:"D2", t:"listings", d:"Satu baris per posting surplus. Dari F2, F3, F6.1."},
+    {id:"D3", t:"claims", d:"Satu baris per klaim: kode, status, kg aktual. Dari F3.5, F4."},
+    {id:"D4", t:"impact_daily (view)", d:"Agregat dampak per hari dan kota. Dari F5."},
+    {id:"D5", t:"Enum & mesin status", d:"listing_status: available → claimed → completed; available → expired/cancelled; claimed → available (batal klaim)."}
+  ]},
+  {id:"A", t:"API (→ API spec)", d:"Route Handler Next.js di /api, memanggil Supabase. Detail di 06-api-spec.md.", c:[
+    {id:"A1", t:"Profil: GET/PUT /api/me", d:"Baca dan ubah profil sendiri."},
+    {id:"A2", t:"Listing: GET/POST /api/listings, GET/PATCH /api/listings/:id", d:"Cari terdekat, buat, lihat, ubah/batalkan."},
+    {id:"A3", t:"Klaim: POST /api/listings/:id/claim, GET /api/claims", d:"Klaim atomik dan daftar klaim."},
+    {id:"A4", t:"Pickup: POST /api/claims/:id/complete | cancel", d:"Konfirmasi kode + kg, atau batalkan."},
+    {id:"A5", t:"Dampak: GET /api/impact", d:"Publik, tanpa login."},
+    {id:"A6", t:"Admin: GET /api/admin/receivers, PATCH /api/admin/profiles/:id/verify", d:"Verifikasi penerima. Upload foto tidak lewat API: langsung ke Supabase Storage dengan RLS per folder."}
+  ]},
+  {id:"I", t:"Infrastruktur", d:"Harus ada sebelum fitur. Dikerjakan Hari 1.", c:[
+    {id:"I1", t:"Repo publik + .gitignore + LICENSE", d:"Repo GitHub publik; .env* diabaikan; lisensi MIT.", h:0.5, p:"P0", ref:"Overview §2.3: repo publik wajib"},
+    {id:"I2", t:"Scaffold Next.js + Tailwind", d:"create-next-app jalan di lokal; halaman awal tampil.", h:1, p:"P0", deps:"I1", ref:"03-tech-spec.html"},
+    {id:"I3", t:"Proyek Supabase + migrasi SQL", d:"Tabel, enum, view, RPC, RLS dari 05-database-setup.md terpasang.", h:1.5, p:"P0", deps:"I2", ref:"05-database-setup.md"},
+    {id:"I4", t:"Deploy Vercel + env vars", d:"URL publik hidup; env diisi di Vercel, bukan di repo.", h:1, p:"P0", deps:"I2"},
+    {id:"I5", t:"Seed data realistis", d:"5 donor, 4 penerima, 20 listing, 12 serah terima selesai di 14 hari terakhir.", h:1, p:"P0", deps:"I3"},
+    {id:"I6", t:"Shell UI mobile + navigasi", d:"Header, bottom nav per peran, layout 390px rapi.", h:1.5, p:"P0", deps:"I2"}
+  ]},
+  {id:"S", t:"Submission Devpost", d:"Tanpa repo atau video = ineligible [Overview §2.3].", c:[
+    {id:"S1", t:"README lengkap", d:"Masalah, fitur, stack, cara menjalankan, pengungkapan pemakaian AI tools.", h:1, p:"P0", ref:"09-submission-kit.md"},
+    {id:"S2", t:"Deskripsi tertulis", d:"Apa yang dilakukan, bagaimana dibangun, rencana berikutnya.", h:1, p:"P0", ref:"Overview §2.3"},
+    {id:"S3", t:"Paragraf masalah sampah + metrik", d:"Masalah spesifik + cara mengukur keberhasilan (kg).", h:0.5, p:"P0", ref:"Overview §2.3 (Theme)"},
+    {id:"S4", t:"Skrip video 2:30", d:"Skrip per detik sesuai rencana demo.", h:1, p:"P0", ref:"07-testing-demo.md"},
+    {id:"S5", t:"Rekam, edit, upload video", d:"YouTube/Vimeo, publik atau unlisted, ≤ 3 menit.", h:3, p:"P0", deps:"S4"},
+    {id:"S6", t:"Isi form Devpost + submit", d:"Theme Track saja; terkirim sebelum Sab 19 Des malam WIB.", h:1, p:"P0", deps:"S1, S2, S3, S5", ref:"Rules §5.1"},
+    {id:"S7", t:"Uji lapangan 1–2 warung/kantin", d:"Satu serah terima nyata dengan foto (izin) untuk video.", h:2, p:"P1"}
+  ]}
+]};
+
+/* ---------- layout ---------- */
+const COLORS = {P:"var(--c-P)",U:"var(--c-U)",F:"var(--c-F)",D:"var(--c-D)",A:"var(--c-A)",I:"var(--c-I)",S:"var(--c-S)"};
+const NAMES = {P:"Masalah",U:"Pengguna",F:"Fitur MVP",D:"Data",A:"API",I:"Infrastruktur",S:"Submission"};
+const W = [300, 190, 230, 300], NH = 40, VGAP = 10, HGAP = 46;
+let zoom = 1, selected = null;
+
+function walk(n, depth, parent, branch){
+  n.depth = depth; n.parent = parent; n.branch = branch || (depth===1 ? n.id : null);
+  if (n.open === undefined) n.open = !(depth >= 2 && n.c && n.c.length);
+  (n.c||[]).forEach(ch => walk(ch, depth+1, n, depth===0 ? ch.id : n.branch));
+}
+walk(DATA, 0, null, null);
+
+function nodeW(n){ return W[Math.min(n.depth, W.length-1)]; }
+function colX(depth){ let x = 20; for (let i=0;i<depth;i++) x += W[Math.min(i,W.length-1)] + HGAP; return x; }
+
+function layout(n, yStart){
+  const kids = n.open ? (n.c||[]) : [];
+  if (!kids.length){ n.y = yStart; return yStart + NH + VGAP; }
+  let y = yStart;
+  kids.forEach(k => { y = layout(k, y); });
+  n.y = (kids[0].y + kids[kids.length-1].y) / 2;
+  return y;
+}
+
+function color(n){ return n.depth===0 ? "#111827" : COLORS[n.branch]; }
+
+function wrapText(txt, maxChars){
+  const words = txt.split(" "); const lines = []; let cur = "";
+  words.forEach(w => { if ((cur+" "+w).trim().length > maxChars){ if(cur) lines.push(cur); cur = w; } else cur = (cur+" "+w).trim(); });
+  if (cur) lines.push(cur);
+  if (lines.length > 2){ lines.length = 2; lines[1] = lines[1].slice(0, maxChars-1) + "…"; }
+  return lines;
+}
+
+function render(){
+  const svg = document.getElementById("map");
+  const totalH = layout(DATA, 20) + 20;
+  let maxDepth = 0; (function m(n){ if(n.depth>maxDepth) maxDepth=n.depth; if(n.open)(n.c||[]).forEach(m); })(DATA);
+  const totalW = colX(maxDepth) + W[Math.min(maxDepth,W.length-1)] + 30;
+  svg.setAttribute("width", totalW*zoom); svg.setAttribute("height", totalH*zoom);
+  svg.setAttribute("viewBox", `0 0 ${totalW} ${totalH}`);
+  let out = "";
+  (function edges(n){
+    if (!n.open) return;
+    (n.c||[]).forEach(k => {
+      const x1 = colX(n.depth) + nodeW(n), y1 = n.y + NH/2, x2 = colX(k.depth), y2 = k.y + NH/2, mx = (x1+x2)/2;
+      out += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${color(k)}" stroke-opacity=".45" stroke-width="1.6"/>`;
+      edges(k);
+    });
+  })(DATA);
+  (function nodes(n){
+    const x = colX(n.depth), w = nodeW(n), col = color(n), leaf = !(n.c&&n.c.length);
+    const fill = n.depth===0 ? "#111827" : n.depth===1 ? col : "#ffffff";
+    const txtCol = n.depth<=1 ? "#ffffff" : "#1f2328";
+    const label = (n.depth>=2 ? n.id+"  " : "") + n.t;
+    const lines = wrapText(label, Math.floor((w-24)/6.6));
+    const ty = n.y + NH/2 - (lines.length-1)*7.5 + 4;
+    out += `<g class="node${selected===n.id?' sel':''}" data-id="${n.id}">`;
+    out += `<rect x="${x}" y="${n.y}" width="${w}" height="${NH}" rx="9" fill="${fill}" stroke="${col}"/>`;
+    if (n.depth>=2 && n.p) out += `<rect x="${x+w-30}" y="${n.y+4}" width="24" height="14" rx="4" fill="${n.p==='P0'?'#fee2e2':'#e0f2fe'}"/><text x="${x+w-18}" y="${n.y+14.5}" text-anchor="middle" style="font-size:9.5px" class="lbl">${n.p}</text>`;
+    lines.forEach((ln,i) => { out += `<text class="lbl" x="${x+10}" y="${ty + i*15}" fill="${txtCol}" ${n.depth<=1?'font-weight="600"':''}>${esc(ln)}</text>`; });
+    if (!leaf) out += `<text class="lbl" x="${x+w-12}" y="${n.y+NH-6}" fill="${txtCol}" style="font-size:11px" text-anchor="middle">${n.open?'−':'+'}</text>`;
+    out += `</g>`;
+    if (n.open) (n.c||[]).forEach(nodes);
+  })(DATA);
+  svg.innerHTML = out;
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function find(id, n=DATA){ if(n.id===id) return n; for(const k of (n.c||[])){ const r=find(id,k); if(r) return r; } return null; }
+
+function showDetail(n){
+  const path = []; let p = n; while(p){ path.unshift(p.id==="ROOT"?"Akar":p.id); p = p.parent; }
+  let html = `<div class="id">${esc(path.join(" › "))}</div><h2>${esc(n.t)}</h2>`;
+  if (n.p) html += `<span class="pill ${n.p.toLowerCase()}">${n.p}</span>`;
+  if (n.h) html += `<span class="pill">${String(n.h).replace(".",",")} jam</span>`;
+  html += `<dl>`;
+  html += `<dt>${n.h ? "Selesai jika" : "Keterangan"}</dt><dd>${esc(n.d||"")}</dd>`;
+  if (n.deps) html += `<dt>Butuh selesai dulu</dt><dd>${esc(n.deps)}</dd>`;
+  if (n.ref) html += `<dt>Rujukan</dt><dd>${esc(n.ref)}</dd>`;
+  if (n.c && n.c.length){
+    const leaves = []; (function l(x){ if(!(x.c&&x.c.length)) leaves.push(x); else x.c.forEach(l); })(n);
+    const hrs = leaves.reduce((s,x)=>s+(x.h||0),0);
+    html += `<dt>Isi cabang</dt><dd>${leaves.length} item${hrs?`, ${String(hrs).replace(".",",")} jam`:""}</dd>`;
+  }
+  html += `</dl>`;
+  document.getElementById("detail").innerHTML = html;
+}
+
+document.getElementById("map").addEventListener("click", e => {
+  const g = e.target.closest(".node"); if(!g) return;
+  const n = find(g.dataset.id);
+  if (selected === n.id && n.c && n.c.length) n.open = !n.open;
+  selected = n.id; showDetail(n); render();
+});
+document.getElementById("expandAll").onclick = () => { (function o(n){ n.open=true; (n.c||[]).forEach(o); })(DATA); render(); };
+document.getElementById("collapseAll").onclick = () => { (function o(n){ n.open = n.depth===0; (n.c||[]).forEach(o); })(DATA); render(); };
+document.getElementById("zoomIn").onclick = () => { zoom = Math.min(1.6, zoom+0.1); render(); };
+document.getElementById("zoomOut").onclick = () => { zoom = Math.max(0.5, zoom-0.1); render(); };
+document.getElementById("zoomReset").onclick = () => { zoom = 1; render(); };
+
+/* legend */
+document.getElementById("legend").innerHTML = Object.keys(NAMES).map(k => `<span><i style="background:${COLORS[k]}"></i>${NAMES[k]}</span>`).join("");
+
+/* task table */
+const tasks = []; (function l(n){ if(n.h) tasks.push(n); (n.c||[]).forEach(l); })(DATA);
+const sel = document.getElementById("filter");
+["F1","F2","F3","F4","F5","F6","I","S"].forEach(b => { const n = find(b); sel.insertAdjacentHTML("beforeend", `<option value="${b}">${b} ${esc(n.t)}</option>`); });
+function renderTable(){
+  const f = sel.value;
+  const rows = tasks.filter(t => !f || t.id===f || t.id.startsWith(f+".") || (t.parent && t.parent.id===f));
+  const hrs = rows.reduce((s,t)=>s+t.h,0), p0 = rows.filter(t=>t.p==="P0").reduce((s,t)=>s+t.h,0);
+  document.getElementById("sum").textContent = `${rows.length} tugas, total ${String(hrs).replace(".",",")} jam (P0: ${String(p0).replace(".",",")} jam). Urutan harian ada di 08-build-plan.md.`;
+  document.getElementById("tbody").innerHTML = rows.map(t => `<tr><td class="mono">${t.id}</td><td>${esc(t.t)}</td><td>${esc(t.d)}</td><td>${String(t.h).replace(".",",")}</td><td><span class="pill ${t.p.toLowerCase()}">${t.p}</span></td><td class="mono">${esc(t.deps||"–")}</td><td>${esc(t.ref||"–")}</td></tr>`).join("");
+}
+sel.onchange = renderTable;
+
+render(); renderTable();
+/* tampilkan akar di tengah layar saat dibuka */
+const box = document.getElementById("mapbox");
+box.scrollTop = Math.max(0, DATA.y*zoom - box.clientHeight/2 + NH);
+</script>
+</body>
+</html>
