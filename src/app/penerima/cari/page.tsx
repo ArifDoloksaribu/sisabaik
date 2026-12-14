@@ -5,7 +5,6 @@
  *
  * Tab Daftar (ListingCard) / Peta (ListingMapLazy). Data: GET /api/listings?lat&lng.
  */
-// TODO(F3.1)
 // TODO(F3.2)
 // TODO(F3.3)
 export default function Page() {
